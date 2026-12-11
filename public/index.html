@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login Form</title>
+    <link rel="stylesheet" href="">
+
+    <style>
+        body {
+            flex-direction: column;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: linear-gradient(
+                -45deg,
+                #090909,
+                #302306,
+                #6B4B08,
+                #171000,
+                #090909
+            );
+
+            background-size: 400% 400%;
+            animation: goldMove 15s ease infinite;
+            /* background-image: url(Thumbnails/Central-Park-New-York-City.webp); */
+        }
+
+        @keyframes goldMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #hp {
+            min-height: 370px;
+            width: 230px;
+            background-color: white;
+            position: relative;
+            border-radius: 20px;
+            padding-bottom: 15px;
+
+            box-shadow:
+                0 8px 2px rgba(0,0,0,0.15),
+                -10px 0 20px rgba(0,0,0,0.2);
+
+            transition: background-color 0.3s ease;
+        }
+
+        #hp .graduation-img {
+            width: 110px;
+            height: 110px;
+            position: absolute;
+            left: 60px;
+            top: 10px;
+            border-radius: 30px;
+
+            box-shadow:
+                0 15px 25px rgba(0,0,0,0.35),
+                inset 0 -5px 10px rgba(0,0,0,0.15);
+
+            transform: perspective(600px)
+                       rotateX(8deg)
+                       rotateY(-8deg);
+
+            transition: transform 0.3s ease;
+        }
+
+        #hp .graduation-img:hover {
+            transform: perspective(600px)
+                       rotateX(0)
+                       rotateY(0)
+                       translateY(-5px);
+        }
+
+        #hp p {
+            text-align: center;
+            padding-top: 130px;
+            font-family: 'Trebuchet MS', Arial, sans-serif;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        #hp .logo {
+            position: relative;
+            width: 180px;
+            margin: 0 auto 10px;
+        }
+
+        #hp .logo input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 9px 35px 9px 10px;
+            border: none;
+            border-radius: 7px;
+            background-color: rgb(219, 212, 212);
+            color: rgb(28, 25, 25);
+            transition: 0.3s ease;
+        }
+
+        #hp .logo input::placeholder {
+            font-size: 10px;
+        }
+
+        #hp input:hover {
+            cursor: pointer;
+        }
+
+        #hp .field-icon {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            border-radius: 0;
+        }
+
+        #hp .logo input:focus {
+            outline: none;
+            box-shadow: 0 0 6px 2px #ffae00;
+        }
+
+        button {
+            font-family: 'Trebuchet MS', Arial, sans-serif;
+            display: block;
+            margin: 5px auto;
+            padding: 5px 40px;
+            border-radius: 10px;
+            border: none;
+            background-color: grey;
+            color: black;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #F8F9FA;
+            transform: translateY(-2px);
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin: 12px auto 0;
+            color: grey;
+            font-size: 0.8em;
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: red;
+        }
+
+        hr {
+            margin-top: 10px;
+            width: 12em;
+        }
+
+        span {
+            font-size: 13px;
+            color: grey;
+            margin-left: 20px;
+        }
+
+        #reg, #login-link {
+            display: inline;
+            color: blue;
+            margin-left: 5px;
+        }
+
+        input::selection {
+            background-color: #1B4332;
+        }
+
+        /* Registration form */
+        #register-section {
+            display: none;
+        }
+
+        #register-section p {
+            padding-top: 130px;
+        }
+
+        #register-section .logo {
+            margin-bottom: 9px;
+        }
+
+        #register-section button {
+            margin-top: 12px;
+        }
+
+        #register-section span {
+            display: block;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h2 align="center">Student Login Form</h2>
+
+    <div id="hp">
+
+        <img
+            src="Thumbnails/graduation.jfif"
+            alt="Graduation"
+            class="graduation-img"
+        >
+
+        <!-- LOGIN SECTION -->
+        <div id="login-section">
+
+            <p>Student Login</p>
+
+            <div class="logo">
+                <input
+                    type="email"
+                    id="login-email"
+                    name="email"
+                    placeholder="Student Email"
+                    autocomplete="email"
+                    required
+                >
+
+                <img src="Thumbnails/envelope-solid-full.svg"
+                     class="field-icon" alt="mail">
+            </div>
+
+            <div class="logo">
+                <input
+                    type="password"
+                    id="login-password"
+                    name="password"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <img src="Thumbnails/lock-solid-full.svg"
+                     class="field-icon" alt="lock">
+            </div>
+
+            <button type="button" id="login-button">Log in</button>
+
+            <a href="#" id="link">Forget Password</a>
+
+            <hr>
+
+            <span id="sp">
+                Create account
+                <a href="#" id="reg">Register</a>
+            </span>
+
+        </div>
+
+
+        <!-- REGISTER SECTION -->
+        <div id="register-section">
+
+            <p>Student Registration</p>
+
+            <div class="logo">
+                <input
+                    type="text"
+                    id="full-name"
+                    name="full_name"
+                    placeholder="Full Name"
+                    autocomplete="name"
+                    required
+                >
+            </div>
+
+            <div class="logo">
+                <input
+                    type="email"
+                    id="register-email"
+                    name="email"
+                    placeholder="Student Email"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="logo">
+                <input
+                    type="password"
+                    id="register-password"
+                    name="password"
+                    placeholder="Create Password"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <div class="logo">
+                <input
+                    type="password"
+                    id="confirm-password"
+                    name="confirm_password"
+                    placeholder="Confirm Password"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <button type="button" id="register-button">Register</button>
+
+            <hr>
+
+            <span>
+                Already have an account?
+                <a href="#" id="login-link">Login</a>
+            </span>
+
+        </div>
+
+    </div>
+
+    <script src="login.js"></script>
+
+</body>
+</html>
