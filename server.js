@@ -2,23 +2,37 @@
 const bcrypt = require("bcryptjs");
 const express = require("express");
 const session = require("express-session");
+const pgSession = require("connect-pg-simple")(session);
 const path = require("path");
 require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const db = require("./mybackend/database/db");
+
+// Connect to Neon PostgreSQL
+const pool = require("./mybackend/database/neon");
+
+// Trust the hosting platform's HTTPS proxy
+app.set("trust proxy", 1);
 
 // Middleware
 app.use(express.json());
 
+// Session configuration
 app.use(session({
-    secret: process.env.SESSION_SECRET || "development-secret-change-this",
+    store: new pgSession({
+        pool: pool,
+        tableName: "session",
+        createTableIfMissing: true
+    }),
+
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
+
     cookie: {
         httpOnly: true,
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         maxAge: 1000 * 60 * 60
     }
@@ -38,7 +52,6 @@ function requireAuth(req, res, next) {
 // Registration route
 app.post("/api/register", async (req, res) => {
     try {
-        // Require users to fill all fields
         const { full_name, email, password } = req.body;
 
         if (!full_name || !email || !password) {
@@ -48,25 +61,27 @@ app.post("/api/register", async (req, res) => {
         }
 
         // Check for existing users
-        const existingUsers = db.prepare(
-            "SELECT * FROM students WHERE email = ?"
-        ).get(email);
+        const existingUsers = await pool.query(
+            "SELECT id FROM students WHERE email = $1",
+            [email]
+        );
 
-        if (existingUsers) {
+        if (existingUsers.rows.length > 0) {
             return res.status(409).json({
                 message: "An account with this email already exists"
             });
         }
 
-        // Password hashing
+        // Hash password
         const passwordHash = await bcrypt.hash(password, 12);
 
-        // Save student in database
-        const result = db.prepare(
-            "INSERT INTO students (full_name, email, password_hash) VALUES (?, ?, ?)"
-        ).run(full_name, email, passwordHash);
+        // Save student in Neon
+        await pool.query(
+            `INSERT INTO students (full_name, email, password_hash)
+             VALUES ($1, $2, $3)`,
+            [full_name, email, passwordHash]
+        );
 
-        // Send success response
         return res.status(201).json({
             message: "Registration successful"
         });
@@ -86,18 +101,21 @@ app.post("/api/login", async (req, res) => {
         const { email, password } = req.body;
 
         if (!email || !password) {
-            return res.status(401).json({
+            return res.status(400).json({
                 message: "Email and password are required"
             });
         }
 
-        // Check for correct email
-        const db_compare = db.prepare(
-            "SELECT * FROM students WHERE email = ?"
-        ).get(email);
+        // Find student by email
+        const result = await pool.query(
+            "SELECT * FROM students WHERE email = $1",
+            [email]
+        );
+
+        const db_compare = result.rows[0];
 
         if (!db_compare) {
-            return res.status(409).json({
+            return res.status(401).json({
                 message: "Invalid email or password"
             });
         }
@@ -114,7 +132,7 @@ app.post("/api/login", async (req, res) => {
             });
         }
 
-        // Successful login: create a new session
+        // Create a new session
         req.session.regenerate((err) => {
             if (err) {
                 console.error("Session error:", err);
@@ -124,7 +142,7 @@ app.post("/api/login", async (req, res) => {
                 });
             }
 
-            // Store the logged-in student's ID
+            // Store the student's ID in the session
             req.session.studentId = db_compare.id;
 
             req.session.save((saveError) => {
@@ -160,20 +178,32 @@ app.get("/dashboard", requireAuth, (req, res) => {
 });
 
 // Get information about the logged-in student
-app.get("/api/me", requireAuth, (req, res) => {
-    const student = db.prepare(
-        "SELECT id, full_name, email FROM students WHERE id = ?"
-    ).get(req.session.studentId);
+app.get("/api/me", requireAuth, async (req, res) => {
+    try {
+        const result = await pool.query(
+            "SELECT id, full_name, email FROM students WHERE id = $1",
+            [req.session.studentId]
+        );
 
-    if (!student) {
-        return res.status(401).json({
-            message: "Please log in again"
+        const student = result.rows[0];
+
+        if (!student) {
+            return res.status(401).json({
+                message: "Please log in again"
+            });
+        }
+
+        return res.json({
+            student: student
+        });
+
+    } catch (error) {
+        console.error("Student lookup error:", error);
+
+        return res.status(500).json({
+            message: "Internal server error"
         });
     }
-
-    return res.json({
-        student: student
-    });
 });
 
 // Logout route
