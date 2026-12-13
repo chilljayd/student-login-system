@@ -59,6 +59,13 @@ app.post("/api/register", async (req, res) => {
                 message: "All fields are required"
             });
         }
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+            return res.status(400).json({
+                message: "Please enter a valid email address"
+            });
+        }
 
         // Check for existing users
         const existingUsers = await pool.query(
